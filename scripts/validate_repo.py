@@ -4,6 +4,13 @@ import os, re, sys, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIRED = [
+    "AGENTS.md",
+    "START_HERE.md",
+    "scripts/start.py",
+    "scripts/summary.py",
+    "examples/sample.csv",
+    "tests/test_start.py",
+    "requirements-analysis.txt",
     "README.md", "CHANGELOG.md",
     "ssot/01-收益分析-SSOT.md", "ssot/02-收益分析方法论-SSOT.md", "ssot/03-取数入口与工具-SSOT.md",
     "templates/收益分析报告-模板.md",
@@ -32,6 +39,8 @@ SENSITIVE = {
  "email": re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),
  "queryId_digits": re.compile(r"queryId[` ]*\d{5,}"),
  "abs_home_path": re.compile(r"/Users/[A-Za-z0-9_]+/"),
+ "raw_board_id": re.compile(r"\b[0-9]{15,}\b"),
+ "named_ldap": re.compile(r"LDAP `[a-zA-Z0-9_.-]+`"),
  "docz": re.compile(r"docz\.zhenguanyu\.com/"),
 }
 
@@ -59,8 +68,8 @@ if os.path.isfile(os.path.join(ROOT, "ssot/01-收益分析-SSOT.md")):
     if "[rule:" not in s1: warns.append("SSOT01 无 [rule:…] 标记")
 
 # 敏感信息（全仓 .md）
-for dp, _, fs in os.walk(ROOT):
-    if ".git" in dp: continue
+for dp, dirs, fs in os.walk(ROOT):
+    dirs[:] = [d for d in dirs if d not in {".git", ".venv", "__pycache__"}]
     for fn in fs:
         if not fn.endswith(".md"): continue
         p = os.path.join(dp, fn); rel = os.path.relpath(p, ROOT)
@@ -68,15 +77,15 @@ for dp, _, fs in os.walk(ROOT):
         except: continue
         for name, pat in SENSITIVE.items():
             m = pat.findall(txt)
-            if m: errs.append(f"{rel}: 疑似敏感 {name}: {sorted(set(m))[:4]}")
+            if m: errs.append(f"{rel}: 疑似敏感 {name}")
 
 # 断链（相对链接）
-for dp, _, fs in os.walk(ROOT):
-    if ".git" in dp: continue
+for dp, dirs, fs in os.walk(ROOT):
+    dirs[:] = [d for d in dirs if d not in {".git", ".venv", "__pycache__"}]
     for fn in fs:
         if not fn.endswith(".md"): continue
         p = os.path.join(dp, fn); txt = open(p, encoding="utf-8").read()
-        for link in re.findall(r"\]\((\.\.?/[^)#]+)", txt):
+        for link in re.findall(r"\]\((?!https?://|mailto:|#|<)([^)#]+)", txt):
             if not os.path.exists(os.path.normpath(os.path.join(dp, link))):
                 errs.append(f"{os.path.relpath(p, ROOT)}: 断链 {link}")
 
