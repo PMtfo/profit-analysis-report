@@ -7,6 +7,7 @@
 
 | 时间 | 写入端 | 变更摘要 |
 |---|---|---|
+| 2026-12-18T02:37+08:00 | codex | 标明历史筛选示例与运行时核验边界 |
 | 2026-12-18T02:30+08:00 | pi | 创建：从 1130 期实战提炼。Mario 9465 取数链、项目映射表读取、Pipe 对数边界、BigData MCP 工具名、lark-cli 文档写入链、可用字段清单与缺口 |
 
 ## 1. 数据流总览
@@ -66,7 +67,7 @@ Mario SQL 模板 9465 ──► BigData MCP ──► CSV (convertToExcel=false)
 | 渠道 | `三级渠道` `科目` `keyfrom` `ad_channel` `版位` `达人ID` `直播间名称` `下单店铺` |
 | 兑换 | `是否兑换码链路` `兑换方式`(主动/被动) `兑换入口`(小程序主动/斑马主动/被动) |
 | 订单 | `订单状态`(1=有效) `支付金额` `goods_id` `skuid` `sku_name` |
-| 履约 | `是否填地址` `运单状态` `是否激活` `是否参课` `是否完课` `截止目前体验课完成率` `截止结课周体验课完成率` |
+| 履约 | `是否填地址` `运单状态` `是否激活` `是否加老师微信` `是否参课` `是否完课` `截止目前体验课完成率` `截止结课周体验课完成率` |
 | 续报 | `是否续报` |
 | 用户 | `购课标签`(新老) `级别`(S1/S2/S3) `年龄` `城市` `城市级别` `收货城市` `收货城市级别` `手机厂商` `手机型号` `设备价格`(非空率≈50%) |
 | 销售 | `服务模式`(深度/服务) `老师ldap` `老师leader的ldap` `老师城市` `订单分层`(SABC) |
@@ -99,7 +100,7 @@ lark-cli sheets +csv-get --spreadsheet-token <token> --sheet-id <千川 sheet_id
 # 回读 revision：workbook-info 返回 revision 字段；每次以线上返回为准，不复用历史
 ```
 
-英语中价行的 `keyfrom` 表达式（映射表原文）：
+以下是英语中价历史示例。请替换成本次项目行的实际条件。
 ```text
 英语学科且包含 tansuo2-dy-zj
 不包含 dr、gjb、dh、pd、hb
@@ -109,9 +110,9 @@ lark-cli sheets +csv-get --spreadsheet-token <token> --sheet-id <千川 sheet_id
 
 | 项 | 值 |
 |---|---|
-| 看板 | `pipe-市场运营-电商直播` `177864259241032579` / `运营策略-体验课-基础学科双周课` `174955179852132579` |
+| 看板 | `pipe-市场运营-电商直播` `<获授权的看板 ID>` / `运营策略-体验课-基础学科双周课` `<获授权的看板 ID>` |
 | 入口 | `python3 <pipe-skill>/scripts/query_pipe_board.py --board <key>` 或 opencli |
-| 登录态 | cookie-store `pipe.zhenguanyu.com`（SESS_V2）；401 → 先走 intranet-login |
+| 登录态 | cookie-store `<团队 Pipe 域名>`（SESS_V2）；401 → 先走 intranet-login |
 | 边界 | `buy_season_rate` **未剔折损**，只用于与订单级口径对账，不作分析结论 |
 
 ## 5. 工具清单
@@ -145,7 +146,7 @@ lark-cli sheets +csv-get --spreadsheet-token <token> --sheet-id <千川 sheet_id
 | `sqlTemplate_run` 返回「模板运行失败: null」 | WAITING_UPSTREAM | 不重复提交；走 `adhoc_submitQuery` 降级（渲染 sqlCode） |
 | 23:00–08:00 提交 | WAITING_UPSTREAM | 直接走降级，不重试 |
 | `adhoc_getQueryDownloadUrl` 返回 HINT「尚未完成」 | WAITING_UPSTREAM | 继续轮询 `getQueryResult` 直到 `就绪` |
-| 预检 401/403 | BLOCKED_AUTH | 先 intret-login / cookie-store 刷新 |
+| 预检 401/403 | BLOCKED_AUTH | 先 intranet-login / cookie-store 刷新 |
 | 预检工具未登记 | BLOCKED_CONFIG | 检查 MCP 注册；不凭「面板没显示」判缺失 |
 | `docs +update` 的 block-id 报 not found | — | 每次 `block_replace` 后重新 `+fetch --detail with-ids` 取新 id |
 | Pipe 401 | BLOCKED_AUTH | 不阻塞主链路（Pipe 只作可选对数），报告标注「未对账」 |

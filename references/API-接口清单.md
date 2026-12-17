@@ -61,7 +61,7 @@
 | 工具 | 入参 | 用途 |
 |---|---|---|
 | `cookie-store_list_domains` | — | 查哪些域有登录态 |
-| `cookie-store_get_cookies` | `domain`（如 `pipe.zhenguanyu.com`） | 取 cookie（**不输出原文**，只拼进请求头） |
+| `cookie-store_get_cookies` | `domain`（如 `<团队 Pipe 域名>`） | 取 cookie（**不输出原文**，只拼进请求头） |
 
 ## 4. 本地脚本
 
